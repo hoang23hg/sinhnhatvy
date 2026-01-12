@@ -1,15 +1,55 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. AOS Init
     AOS.init({ duration: 1000, once: false, mirror: true });
 
-    // 2. Swiper Init
+    // --- LOGIC ĐẾM NGƯỢC (COUNTDOWN) ---
+    const countdownContainer = document.getElementById('countdown-container');
+    const welcomeOverlay = document.getElementById('welcome-overlay');
+
+    // CÀI ĐẶT THỜI GIAN ĐÍCH: Tháng/Ngày/Năm Giờ:Phút:Giây
+    // Lưu ý: JavaScript dùng tên tháng tiếng Anh (Jan, Feb...).
+    // Cài đặt ngày: 13 Tháng 1 Năm 2027
+    const targetDate = new Date("Jan 13, 2026 00:00:00").getTime();
+
+    // Cập nhật mỗi 1 giây
+    const timerInterval = setInterval(function() {
+        const now = new Date().getTime();
+        const distance = targetDate - now;
+
+        // Tính toán thời gian
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+        // Hiển thị ra màn hình
+        document.getElementById("days").innerText = days < 10 ? "0" + days : days;
+        document.getElementById("hours").innerText = hours < 10 ? "0" + hours : hours;
+        document.getElementById("minutes").innerText = minutes < 10 ? "0" + minutes : minutes;
+        document.getElementById("seconds").innerText = seconds < 10 ? "0" + seconds : seconds;
+
+        // --- KIỂM TRA: NẾU ĐÃ ĐẾN GIỜ (Hoặc quá giờ) ---
+        if (distance < 0) {
+            clearInterval(timerInterval);
+            // Ẩn màn hình đếm ngược
+            countdownContainer.style.display = "none";
+            // Hiện màn hình Chào để bấm mở quà
+            welcomeOverlay.style.display = "flex";
+        } else {
+            // Nếu chưa đến giờ thì ẩn màn hình chào, chỉ hiện đếm ngược
+            welcomeOverlay.style.display = "none";
+        }
+    }, 1000);
+
+
+    // --- CÁC LOGIC KHÁC GIỮ NGUYÊN ---
     const swiper = new Swiper(".mySwiper", {
         effect: "cards",
         grabCursor: true,
-        autoplay: { delay: 3000, disableOnInteraction: false }, // Chậm lại chút để xem ảnh
+        autoplay: { delay: 3000, disableOnInteraction: false },
         pagination: { el: ".swiper-pagination", clickable: true },
     });
-    // 3. TẠO BLURRED BACKGROUND & LIGHTBOX CHO SLIDE
+    
+    // Lightbox Logic
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightbox-img');
     const lightboxClose = document.querySelector('.lightbox-close');
@@ -17,24 +57,19 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.swiper-slide').forEach(slide => {
         const img = slide.querySelector('img');
         if(img) {
-            // A. Gán ảnh làm nền mờ (Blurred Background)
             slide.style.setProperty('--bg-image', `url(${img.src})`);
-
-            // B. Sự kiện Click để phóng to (Lightbox)
             slide.addEventListener('click', () => {
                 lightbox.style.display = "flex";
-                lightboxImg.src = img.src; // Lấy src ảnh hiện tại gán cho lightbox
-                swiper.autoplay.stop(); // Tạm dừng slide khi xem ảnh
+                lightboxImg.src = img.src;
+                swiper.autoplay.stop();
             });
         }
     });
 
-    // Đóng Lightbox
     lightboxClose.addEventListener('click', () => {
         lightbox.style.display = "none";
         swiper.autoplay.start();
     });
-
     lightbox.addEventListener('click', (e) => {
         if(e.target !== lightboxImg) {
             lightbox.style.display = "none";
@@ -42,15 +77,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // 4. Music Control
-    const overlay = document.getElementById('welcome-overlay');
+    // Music Logic
     const btnEnter = document.getElementById('btn-enter');
     const bgMusic = document.getElementById('bgMusic');
     const musicBtn = document.getElementById('musicBtn');
     const icon = musicBtn.querySelector('i');
     let isPlaying = false;
 
-    // Khi nhấn nút "Mở quà" -> Ẩn overlay & Phát nhạc ngay lập tức
     btnEnter.addEventListener('click', () => {
         bgMusic.play().then(() => {
             isPlaying = true;
@@ -58,16 +91,27 @@ document.addEventListener('DOMContentLoaded', () => {
             icon.classList.add('fa-pause');
         }).catch(err => console.log("Lỗi phát nhạc:", err));
 
-        // Ẩn màn hình chào
-        overlay.style.opacity = '0';
+        welcomeOverlay.style.opacity = '0';
         setTimeout(() => {
-            overlay.style.display = 'none';
-            // Kích hoạt animation chữ sau khi vào
+            welcomeOverlay.style.display = 'none';
             document.querySelector('.header-section h1').style.animationPlayState = 'running';
         }, 800);
     });
+    
+    musicBtn.addEventListener('click', () => {
+        if(isPlaying) {
+            bgMusic.pause();
+            icon.classList.remove('fa-pause');
+            icon.classList.add('fa-play');
+        } else {
+            bgMusic.play();
+            icon.classList.remove('fa-play');
+            icon.classList.add('fa-pause');
+        }
+        isPlaying = !isPlaying;
+    });
 
-    // 5. Floating Hearts (Tối ưu)
+    // Floating Hearts
     function createFloatingHeart() {
         const heart = document.createElement('div');
         heart.classList.add('floating-heart');
@@ -79,34 +123,23 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.appendChild(heart);
         setTimeout(() => heart.remove(), 8000); 
     }
-    setInterval(createFloatingHeart, 600); // 0.6s tạo 1 tim
+    setInterval(createFloatingHeart, 600);
 
-    // 6. Gift Box & Fireworks
+    // Gift Box Logic
     const giftBox = document.getElementById('giftBox');
     const modal = document.getElementById('qrModal');
     const closeBtn = document.querySelector('.close-btn');
 
     giftBox.addEventListener('click', () => {
-        // Hiệu ứng biến mất bùng nổ
         giftBox.style.transition = "all 0.5s ease";
         giftBox.style.transform = "scale(3) rotate(15deg)";
         giftBox.style.opacity = "0";
-        
         triggerFireworks();
-        
-        setTimeout(() => {
-            modal.style.display = 'flex';
-        }, 500);
+        setTimeout(() => { modal.style.display = 'flex'; }, 500);
     });
 
-    closeBtn.addEventListener('click', () => {
-        modal.style.display = 'none';
-    });
-    window.addEventListener('click', (e) => {
-        if (e.target == modal) {
-            modal.style.display = 'none';
-        }
-    });
+    closeBtn.addEventListener('click', () => { modal.style.display = 'none'; });
+    window.addEventListener('click', (e) => { if (e.target == modal) modal.style.display = 'none'; });
 
     function triggerFireworks() {
         var duration = 3 * 1000;
@@ -118,7 +151,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }());
     }
     
-    // Fireworks footer
     const footer = document.getElementById('footer');
     let footerFireworksTriggered = false;
     window.addEventListener('scroll', () => {

@@ -6,7 +6,6 @@
     <title>Happy Birthday Vy ❤️</title>
     
     <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
-    
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
@@ -14,13 +13,41 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="welcome-overlay">
-    <div class="overlay-content">
-        <h1>Chào Vy! ❤️</h1>
-        <p>Anh có một món quà nhỏ tặng em.</p>
-        <button id="btn-enter">Nhấn để mở quà 🎁</button>
+
+    <div id="countdown-container">
+        <div class="countdown-content">
+            <h1>Sắp đến sinh nhật Vy rồi! 🎉</h1>
+            <p>Món quà bí mật sẽ được mở sau:</p>
+            <div class="timer-box">
+                <div class="time-item">
+                    <span id="days">00</span>
+                    <small>Ngày</small>
+                </div>
+                <div class="time-item">
+                    <span id="hours">00</span>
+                    <small>Giờ</small>
+                </div>
+                <div class="time-item">
+                    <span id="minutes">00</span>
+                    <small>Phút</small>
+                </div>
+                <div class="time-item">
+                    <span id="seconds">00</span>
+                    <small>Giây</small>
+                </div>
+            </div>
+            <p class="wait-note">Hẹn gặp em vào 00:00 ngày 13/01/2026 ❤️</p>
+        </div>
     </div>
+
+    <div id="welcome-overlay" style="display: none;">
+        <div class="overlay-content">
+            <h1>Chào Vy! ❤️</h1>
+            <p>Đến giờ G rồi! Anh có món quà nhỏ tặng em.</p>
+            <button id="btn-enter">Nhấn để mở quà 🎁</button>
+        </div>
     </div>
+
     <div class="music-control" id="musicBtn">
         <i class="fas fa-play"></i>
     </div>
@@ -129,13 +156,26 @@
     </section>
 
     <div id="qrModal" class="modal">
-        <div class="modal-content">
+        <div class="modal-content gift-popup">
             <span class="close-btn">&times;</span>
-            <h2>Món quà nhỏ tặng em 🎁</h2>
-            <div class="qr-container">
-                <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=ChucVySinhNhatVuiVe" alt="QR Code" id="giftQR">
+            <h2>🎁 Quà tặng độc quyền của Vy 🎁</h2>
+            <p class="gift-note">Em nhận được bộ "Voucher Tình Yêu" có giá trị vô thời hạn. Hãy sử dụng quyền lực này nhé! 👇</p>
+            
+            <div class="voucher-container">
+                <div class="voucher" style="--color: #ff9a9e; --rotate: -5deg;">
+                    <div class="voucher-left"><i class="fas fa-utensils"></i></div>
+                    <div class="voucher-right"><h3>Ăn gì cũng được</h3><p>Anh sẽ đưa em đi ăn món em thích.</p></div>
+                </div>
+                <div class="voucher" style="--color: #a1c4fd; --rotate: 3deg;">
+                    <div class="voucher-left"><i class="fas fa-heart"></i></div>
+                    <div class="voucher-right"><h3>Hóa giải giận dỗi</h3><p>Anh sẽ là người xin lỗi trước.</p></div>
+                </div>
+                <div class="voucher" style="--color: #f6d365; --rotate: -2deg;">
+                    <div class="voucher-left"><i class="fas fa-plane"></i></div>
+                    <div class="voucher-right"><h3>Một chuyến đi chơi</h3><p>Đến bất cứ đâu em muốn, miễn là cùng nhau.</p></div>
+                </div>
             </div>
-            <p>Quét mã để nhận quà nhé! ❤️</p>
+            <p class="love-sign">Yêu em nhiều ❤️ - Việt Hoàng</p>
         </div>
     </div>
 
